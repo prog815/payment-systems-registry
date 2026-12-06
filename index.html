@@ -769,14 +769,24 @@
   }
 
   function populateSignificanceFilter(){
-    var options = [
-      ALL_SIGNIFICANCE,
-      SIG_ACTIVE,
-      SIG_SYSTEM,
-      SIG_NATIONAL,
-      SIG_SOCIAL,
-      SIG_NONE
-    ];
+    // Собираем только актуальные категории значимости
+    var activeCategories = {};
+    for(var i=0; i<DATA.length; i++){
+      var cur = currentSignificance(DATA[i].significance);
+      if(cur){
+        activeCategories[cur['категория']] = 1;
+      }
+    }
+    
+    var options = [ALL_SIGNIFICANCE, SIG_ACTIVE];
+    
+    // Добавляем только те категории, которые есть в актуальных
+    if(activeCategories[SIG_SYSTEM]) options.push(SIG_SYSTEM);
+    if(activeCategories[SIG_NATIONAL]) options.push(SIG_NATIONAL);
+    if(activeCategories[SIG_SOCIAL]) options.push(SIG_SOCIAL);
+    
+    options.push(SIG_NONE);
+    
     var html = '';
     for(var j=0; j<options.length; j++) html += optionHTML(options[j]);
     els.significanceFilter.innerHTML = html;
