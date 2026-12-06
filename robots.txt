@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /data/
+
+Sitemap: https://prog815.github.io/payment-systems-registry/sitemap.xml
+
+# Справочник «Реестр операторов платёжных систем»
+# Экосистема «Классик» — https://prog815.github.io/
+# Данные: https://prog815.github.io/data/payment_systems/
