@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Реестр операторов платёжных систем — справочник</title>
+<meta name="description" content="Справочный снимок реестра операторов платёжных систем Банка России. Проверка платёжной системы и юрлица-оператора: наименование ПС, оператор, ИНН, ОГРН, рег. номер, статус, значимость (системно/национально/социально значимая), дата регистрации и исключения, контакты.">
+<link rel="canonical" href="https://prog815.github.io/payment-systems-registry/">
+<meta property="og:title" content="Реестр операторов платёжных систем — справочник">
+<meta property="og:description" content="Проверка платёжной системы по данным Банка России: наименование ПС, юрлицо-оператор, ИНН, ОГРН, статус, значимость, дата регистрации и исключения, контакты. Разделение «платёжная система ↔ оператор» — пользователь знает систему, проверяет юрлицо.">
+<meta property="og:url" content="https://prog815.github.io/payment-systems-registry/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<link rel="icon" type="image/svg+xml" href="https://prog815.github.io/favicon.svg?v=1.0.0">
+<meta name="theme-color" content="#f5f7fb">
+<meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  "name": "Реестр операторов платёжных систем",
+  "description": "Справочный снимок открытых данных Банка России об операторах платёжных систем: реквизиты юридического лица-оператора (ИНН, ОГРН, полное и сокращённое наименование, адрес, рег. номер оператора ПС, рег. номер КО для банков), статус (действующий/исключён), дата регистрации, дата исключения и приказ, наименование платёжной системы, значимость ПС (системно/национально/социально значимая) с историей изменений, контакты (сайты, домены, телефоны, факсы, email). Один оператор может иметь несколько платёжных систем — справочник группирует их. Иностранные платёжные системы Банк России ведёт отдельным реестром; справочник охватывает только российских операторов.",
+  "url": "https://prog815.github.io/payment-systems-registry/",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Экосистема «Классик»",
+    "url": "https://prog815.github.io/"
+  },
+  "author": {
+    "@type": "Person",
+    "sameAs": [
+      "https://m.vk.ru/alekseyenin",
+      "https://t.me/AlekseyEnin",
+      "https://max.ru/channel_prog815",
+      "https://www.linkedin.com/in/eavprog/",
+      "https://x.com/EninAleksey"
+    ]
+  }
+}
+</script>
+
+<script>
+  (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+  m[i].l=1*new Date();
+  for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+  k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+  (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+  ym(105817342, "init", {
+    clickmap: true,
+    trackLinks: true,
+    accurateTrackBounce: true
+  });
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/105817342" style="position:absolute; left:-9999px;" alt=""></div></noscript>
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-SM54ENZHYS"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-SM54ENZHYS');
+</script>
+
+<script src="https://prog815.github.io/share.js?v=1.0.3" defer></script>
+
+<style>
+  :root{
+    --bg:#f5f7fb; --panel:#ffffff; --ink:#0f172a; --muted:#5b6b7f;
+    --line:#e2e8f0; --brand:#2563eb; --brand-d:#1d4ed8; --accent:#eff6ff;
+    --mark:#fef08a; --shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.06);
+    --radius:16px; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --od:#7c3aed; --od-bg:#f3e8ff;
+    --ok:#166534; --ok-bg:#dcfce7; --ok-bd:#bbf7d0;
+    --warn:#92400e; --warn-bg:#fef3c7; --warn-bd:#fde68a;
+    --bad:#991b1b; --bad-bg:#fee2e2; --bad-bd:#fecaca;
+    --sig:#6b21a8; --sig-bg:#f3e8ff; --sig-bd:#e9d5ff;
+    --gray:#475569; --gray-bg:#e2e8f0; --gray-bd:#cbd5e1;
+  }
+  @media(prefers-color-scheme:dark){
+    :root{
+      --bg:#0b1120; --panel:#111a2c; --ink:#e6edf7; --muted:#94a3b8;
+      --line:#1e293b; --brand:#60a5fa; --brand-d:#3b82f6; --accent:rgba(96,165,250,.12);
+      --mark:#854d0e; --od:#a78bfa; --od-bg:rgba(167,139,250,.15);
+      --shadow:0 1px 2px rgba(0,0,0,.4);
+      --ok:#86efac; --ok-bg:rgba(22,101,52,.3); --ok-bd:rgba(22,101,52,.5);
+      --warn:#fbbf24; --warn-bg:rgba(146,64,14,.3); --warn-bd:rgba(146,64,14,.5);
+      --bad:#fca5a5; --bad-bg:rgba(153,27,27,.3); --bad-bd:rgba(153,27,27,.5);
+      --sig:#c4b5fd; --sig-bg:rgba(107,33,168,.3); --sig-bd:rgba(107,33,168,.5);
+      --gray:#cbd5e1; --gray-bg:rgba(71,85,105,.28); --gray-bd:rgba(148,163,184,.28);
+    }
+  }
+
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    -webkit-text-size-adjust:100%;
+  }
+  a{color:var(--brand); text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  .wrap{max-width:980px;margin:0 auto;padding:0 14px}
+
+  .klassik-banner{display:block;max-width:1200px;margin:0 auto;padding:8px 16px;text-decoration:none;opacity:.9}
+  .klassik-banner:hover{opacity:1}
+  .klassik-banner img{display:block;width:100%;height:auto}
+
+  header.hero{padding:16px 0 6px}
+  h1{font-size:23px;margin:0 0 4px;letter-spacing:-.02em;line-height:1.25}
+  .sub{color:var(--muted);margin:0 0 12px;font-size:14px}
+
+  .search-container{padding:12px 0 8px;}
+  .searchbar{display:flex; gap:8px; align-items:stretch; flex-wrap:wrap;}
+  .searchbar input[type=text]{
+    flex:1; min-width:220px; font-size:16px; padding:12px 16px;
+    border:1px solid var(--line); border-radius:var(--radius);
+    background:var(--panel); color:var(--ink); outline:none;
+    transition:border-color .2s;
+  }
+  .searchbar input[type=text]:focus{border-color:var(--brand); box-shadow:0 0 0 3px var(--accent)}
+
+  .filters{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:8px;
+    align-items:flex-start;
+  }
+
+  .filters select{
+    flex:0 1 auto;
+    width:auto;
+    min-width:180px;
+    max-width:100%;
+    font-size:14px;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:var(--panel);
+    color:var(--ink);
+    outline:none;
+  }
+
+  .filters select:focus{
+    border-color:var(--brand);
+    box-shadow:0 0 0 3px var(--accent);
+  }
+
+  .meta-line{
+    display:flex; justify-content:space-between; align-items:center;
+    margin:12px 2px 8px; font-size:13px; color:var(--muted);
+  }
+  .meta-line .count b{color:var(--ink)}
+  .meta-line .clear-link{color:var(--muted); text-decoration:underline dashed; cursor:pointer}
+  .meta-line .clear-link:hover{color:var(--brand)}
+
+  #status{
+    padding:48px 4px;
+    text-align:center;
+    color:var(--muted);
+    animation:fade-in .25s ease-out;
+  }
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  #status .spinner{
+    width:46px; height:46px; border-radius:50%;
+    border:3px solid var(--line);
+    border-top-color:var(--brand);
+    margin:0 auto 16px;
+    animation:spin .85s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #status .loading-text{
+    font-size:15px; font-weight:500; color:var(--ink);
+    margin-bottom:6px;
+  }
+  #status .loading-text .dots span{
+    display:inline-block; opacity:0;
+    animation:dot-pulse 1.4s infinite;
+  }
+  #status .loading-text .dots span:nth-child(2){ animation-delay:.2s; }
+  #status .loading-text .dots span:nth-child(3){ animation-delay:.4s; }
+  @keyframes dot-pulse {
+    0%, 60%, 100% { opacity: 0; }
+    30% { opacity: 1; }
+  }
+  #status .substatus{
+    font-size:12px; color:var(--muted);
+    margin-top:4px;
+  }
+  #status .err{color:#e11d48; font-weight:500;}
+
+  #results{display:flex; flex-direction:column; gap:12px; padding-bottom:8px}
+
+  .card{
+    background:var(--panel); border:1px solid var(--line);
+    border-radius:var(--radius); padding:16px;
+    box-shadow:var(--shadow); position:relative;
+    transition:border-color .2s;
+  }
+  .card:hover{border-color:var(--brand)}
+  .card.highlight{border-color:var(--brand); box-shadow:0 0 0 2px var(--accent), var(--shadow)}
+  .card.grouped{border-left:3px solid var(--brand)}
+
+  .group-header{
+    font-size:12px; font-weight:600; color:var(--muted);
+    margin-bottom:8px; padding-bottom:6px;
+    border-bottom:1px dashed var(--line);
+    text-transform:uppercase; letter-spacing:.04em;
+  }
+
+  .row1{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px}
+
+  .id-badge{
+    font-family:var(--mono); font-size:12px; font-weight:600;
+    background:var(--accent); color:var(--brand-d);
+    border:1px solid var(--line); border-radius:6px;
+    padding:2px 8px; cursor:pointer;
+  }
+  .id-badge:hover{border-color:var(--brand)}
+
+  .status-badge{
+    font-size:11px; font-weight:600; border-radius:999px; padding:2px 10px;
+    border:1px solid transparent;
+  }
+  .status-active{background:var(--ok-bg); color:var(--ok); border-color:var(--ok-bd)}
+  .status-inactive{background:var(--bad-bg); color:var(--bad); border-color:var(--bad-bd)}
+  .status-significance{background:var(--sig-bg); color:var(--sig); border-color:var(--sig-bd)}
+
+  .type-badge{
+    font-size:11px; font-weight:600; border-radius:999px; padding:2px 10px;
+    border:1px solid var(--line); background:var(--bg); color:var(--muted);
+  }
+
+  .name{
+    font-size:20px; font-weight:700; line-height:1.35; margin-bottom:4px; color:var(--ink);
+  }
+  .operator-name{
+    font-size:14px; color:var(--muted); margin-bottom:12px; line-height:1.4;
+  }
+
+  .warn-block{
+    background:var(--bad-bg); color:var(--bad); border:1px solid var(--bad-bd);
+    border-radius:10px; padding:10px 14px; margin-bottom:12px; font-size:13px; line-height:1.5; font-weight:500;
+  }
+
+  .significance-block{
+    background:var(--sig-bg); color:var(--sig); border:1px solid var(--sig-bd);
+    border-radius:10px; padding:10px 14px; margin-bottom:12px; font-size:13px; line-height:1.5;
+  }
+  .significance-block .sig-current{font-weight:600; margin-bottom:4px}
+  .significance-block details{margin-top:6px; font-size:12px}
+  .significance-block details summary{cursor:pointer; font-weight:500; color:var(--sig)}
+  .significance-block .sig-history{
+    margin-top:6px; padding-left:14px;
+    border-left:2px solid var(--sig-bd);
+    font-size:12px; line-height:1.6;
+  }
+  .significance-block .sig-history-item{
+    margin-bottom:4px; color:var(--ink);
+  }
+  .significance-block .sig-history-item .sig-lost{color:var(--muted); font-style:italic}
+
+  .details-grid{
+    display:grid; grid-template-columns:1fr; gap:6px; font-size:13px; margin-bottom:12px;
+  }
+  .details-grid .lbl{color:var(--muted)}
+  .details-grid .val{font-weight:500}
+
+  .chips-list{
+    display:flex; flex-wrap:wrap; gap:6px; margin-top:4px;
+  }
+  .chip{
+    display:inline-flex; align-items:center;
+    font-family:var(--mono); font-size:12px;
+    background:var(--bg); border:1px solid var(--line);
+    border-radius:999px; padding:4px 10px;
+    color:var(--ink);
+  }
+  .chip-link{
+    display:inline-flex; align-items:center; gap:4px;
+    font-family:var(--mono); font-size:12px;
+    background:var(--bg); border:1px solid var(--line);
+    border-radius:999px; padding:4px 10px;
+    color:var(--ink); text-decoration:none;
+  }
+  .chip-link:hover{border-color:var(--brand); color:var(--brand); text-decoration:none}
+
+  mark{background:var(--mark); color:inherit; border-radius:2px; padding:0 1px}
+
+  .actions{
+    display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+    padding-top:12px; border-top:1px dashed var(--line);
+  }
+  .action-btn{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:12px; font-weight:500; color:var(--muted);
+    background:transparent; border:1px solid transparent;
+    border-radius:6px; padding:4px 8px; cursor:pointer;
+    transition:all .2s; font-family:inherit;
+  }
+  .action-btn:hover{background:var(--accent); color:var(--brand-d); border-color:var(--accent)}
+  .action-btn[aria-disabled="true"]{opacity:.55; cursor:not-allowed}
+
+  .share-slot{display:inline-flex}
+  .share-slot klassik-share{display:inline-flex; align-items:center}
+
+  .noresult{
+    padding:32px 4px; text-align:center; color:var(--muted); line-height:1.6;
+  }
+  .noresult_actions{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:12px; flex-direction:column; align-items:center}
+
+  .more{
+    display:block; width:100%; margin:16px 0; padding:14px;
+    font-size:14px; font-weight:600; border:1px solid var(--line);
+    border-radius:var(--radius); background:var(--panel);
+    color:var(--brand); cursor:pointer;
+  }
+  .more:hover{border-color:var(--brand); background:var(--accent)}
+  .more[hidden]{display:none!important}
+
+  footer{margin:40px 0; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font-size:13px}
+  footer .stats{margin:0 0 4px; font-weight:500; color:var(--ink)}
+  footer .date-line{margin:0 0 16px; font-size:12px}
+  footer .links{display:flex; flex-direction:column; gap:12px}
+  footer .row-label{font-size:12px; color:var(--muted); margin-bottom:2px}
+  footer a{color:var(--brand)}
+
+  footer .disc{
+    font-size:12px; margin-top:16px; line-height:1.55;
+    background:var(--od-bg); border:1px solid rgba(124,58,237,.2);
+    border-radius:10px; padding:12px 14px; color:var(--ink);
+  }
+
+  .fab{
+    position:fixed; right:20px; width:44px; height:44px; border-radius:50%;
+    border:1px solid var(--line); background:var(--panel); color:var(--brand-d);
+    font-size:20px; cursor:pointer; box-shadow:var(--shadow);
+    display:none; align-items:center; justify-content:center; z-index:40;
+  }
+  .fab.up{bottom:80px} .fab.down{bottom:24px} .fab.show{display:flex}
+
+  .toast{
+    position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(20px);
+    background:var(--ink); color:var(--bg); padding:10px 16px; border-radius:99px;
+    font-size:13px; font-weight:500; opacity:0; pointer-events:none;
+    transition:opacity .2s, transform .2s; z-index:60;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+
+  .noscript-msg{
+    background:#fff3cd; color:#856404; padding:15px; border-radius:8px;
+    margin:20px 0; border:1px solid #ffeeba;
+  }
+
+  @media(max-width:640px){
+    .filters{
+      flex-direction:column;
+      align-items:flex-start;
+    }
+    .filters select{
+      min-width:min(100%, 240px);
+      max-width:100%;
+      width:auto;
+    }
+  }
+</style>
+</head>
+<body>
+
+<a class="klassik-banner" href="https://prog815.github.io/" title="На главную — все справочники">
+  <img src="https://prog815.github.io/banner.svg?v=1.0.1" alt="Экосистема «Классик» — все справочники">
+</a>
+
+<div class="wrap">
+  <header class="hero">
+    <h1>Реестр операторов платёжных систем</h1>
+    <p class="sub">Справочный снимок реестра Банка России. Проверьте платёжную систему: введите её название, оператора, ИНН или ОГРН — увидите юрлицо, стоящее за системой, статус, значимость (системно/национально/социально значимая) и контакты. Один оператор может иметь несколько платёжных систем.</p>
+  </header>
+
+  <noscript>
+    <div class="noscript-msg">
+      Для работы поиска и отображения карточек необходим JavaScript.
+    </div>
+  </noscript>
+
+  <div class="search-container">
+    <div class="searchbar">
+      <input id="q" type="text" autocomplete="off" spellcheck="false"
+             placeholder="Введите название ПС, оператора, ИНН, ОГРН или домен..."
+             title="Точный поиск: 10 цифр — ИНН, 13 цифр — ОГРН (все ПС оператора), 4 цифры — рег. номер оператора ПС, домен или ссылка — по сайту оператора. Статус выбирается фильтром ниже.">
+    </div>
+    <div class="filters">
+      <select id="status-filter" title="Фильтр по статусу оператора"></select>
+    </div>
+  </div>
+
+  <div class="meta-line">
+    <div class="count" id="count">Загрузка...</div>
+    <div class="clear-link" id="clear-all" style="display:none" title="Сбросить поиск и фильтры">Очистить</div>
+  </div>
+
+  <div id="status">
+    <div class="spinner" aria-hidden="true"></div>
+    <div class="loading-text">
+      <span id="loading-text">Загрузка реестра операторов платёжных систем</span><span class="dots"><span>.</span><span>.</span><span>.</span></span>
+    </div>
+    <div class="substatus">Файл ~10 КБ. Обычно несколько секунд.</div>
+  </div>
+
+  <div id="results"></div>
+
+  <button class="more" id="more" hidden>Показать ещё</button>
+
+  <footer>
+    <p class="stats" id="footstats">Справочный снимок Реестра операторов платёжных систем.</p>
+    <p class="date-line" id="footdate"></p>
+
+    <div class="links">
+      <div>
+        <div class="row-label">Источник данных (машиночитаемый снимок):</div>
+        <a href="https://cbr.ru/vfs/PSystem/rops/list_ops.xlsx" target="_blank" rel="noopener">Банк России — Реестр операторов платёжных систем (Excel)</a>
+      </div>
+      <div>
+        <div class="row-label">Первоисточники для сверки:</div>
+        <a href="https://cbr.ru/registries/nps/rops/" target="_blank" rel="noopener">Реестр операторов платёжных систем на сайте Банка России</a> ·
+        <a href="https://github.com/prog815/payment-systems-registry#readme" target="_blank" rel="noopener" title="Исходный код и описание справочника (откроется текст README)">О справочнике</a>
+      </div>
+      <div>
+        <div class="row-label">Смежные справочники:</div>
+        <a href="https://prog815.github.io/payment-acceptance-registry/" target="_blank" rel="noopener" title="Реестр операторов по приёму платежей">Операторы по приёму платежей (ОПП)</a> ·
+        <a href="https://prog815.github.io/invest-platforms-registry/" target="_blank" rel="noopener" title="Реестр операторов инвестиционных платформ">Инвестиционные платформы</a> ·
+        <a href="https://prog815.github.io/brokers-registry/" target="_blank" rel="noopener" title="Реестр лицензий брокеров">Брокеры</a> ·
+        <a href="https://prog815.github.io/kpk-registry/" target="_blank" rel="noopener" title="Государственный реестр КПК">КПК</a> ·
+        <a href="https://prog815.github.io/mfo-registry/" target="_blank" rel="noopener" title="Государственный реестр МФО">МФО</a>
+      </div>
+      <div>
+        <div class="row-label">Экосистема проектов:</div>
+        <a href="https://prog815.github.io/" target="_blank" rel="noopener" title="Перейти на центральный хаб «Классик»">Центральный хаб «Классик»</a>
+      </div>
+      <div>
+        <div class="row-label">Обсуждение проекта и обратная связь:</div>
+        <a href="https://m.vk.ru/alekseyenin" target="_blank" rel="me noopener">ВКонтакте</a> ·
+        <a href="https://t.me/AlekseyEnin" target="_blank" rel="me noopener">Telegram</a> ·
+        <a href="https://max.ru/channel_prog815" target="_blank" rel="me noopener">MAX</a> ·
+        <a href="https://www.linkedin.com/in/eavprog/" target="_blank" rel="me noopener">LinkedIn</a> ·
+        <a href="https://x.com/EninAleksey" target="_blank" rel="me noopener">X</a>
+      </div>
+    </div>
+
+    <p class="disc">
+      Справочный снимок реестра операторов платёжных систем Банка России.<br><br>
+      Главный сценарий — проверить юрлицо, стоящее за известной платёжной системой: по названию ПС, оператору, ИНН или ОГРН справочник покажет статус, значимость, дату регистрации и исключения, рег. номера и контакты из выгрузки ЦБ.<br><br>
+      Платёжная система и оператор — разные сущности. Пользователь чаще знает название системы («Золотая Корона», «Сбербанк», «ВТБ»), но проверяет зарегистрированное юрлицо, которое ею управляет. Один оператор может иметь несколько платёжных систем — в этом случае они выводятся связанными карточками.<br><br>
+      Значимость ПС (системно / национально / социально значимая) — особый правовой статус с повышенными требованиями Банка России к бесперебойности работы. Справочник показывает текущий статус и историю изменений категории.<br><br>
+      Это реестр российских операторов. Иностранные платёжные системы Банк России ведёт отдельным реестром.<br><br>
+      Карточка исключённого оператора хранит сведения на дату исключения из реестра, включая номер приказа Банка России.<br><br>
+      Данные обновляются ежедневно.
+    </p>
+  </footer>
+</div>
+
+<button class="fab up" id="fabUp" title="Прокрутить страницу в начало">↑</button>
+<button class="fab down" id="fabDown" title="Прокрутить страницу в конец">↓</button>
+<div class="toast" id="toast">Скопировано</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var PAGE = 20;
+  var DATA = [];
+  var META = null;
+  var ACT_DATE = '—';
+  var activeDeepLinkCode = null;
+  var view = { list: [], shown: 0 };
+  var loadingInterval = null;
+  var currentParsed = [];
+  var currentPureId = false;
+
+  var DEFAULT_STATUS = 'Действующий';
+  var INACTIVE_STATUS = 'Исключён';
+  var ALL_STATUS = 'Все статусы';
+  var effectiveDefaultStatus = DEFAULT_STATUS;
+
+  // Миграция на хаб: данные читаются отсюда (тот же origin => CORS не нужен)
+  var HUB_DATA = 'https://prog815.github.io/data/payment_systems/';
+
+  var els = {
+    q: document.getElementById('q'),
+    statusFilter: document.getElementById('status-filter'),
+    clearAll: document.getElementById('clear-all'),
+    count: document.getElementById('count'),
+    status: document.getElementById('status'),
+    loadingText: document.getElementById('loading-text'),
+    results: document.getElementById('results'),
+    more: document.getElementById('more'),
+    footstats: document.getElementById('footstats'),
+    footdate: document.getElementById('footdate'),
+    fabUp: document.getElementById('fabUp'),
+    fabDown: document.getElementById('fabDown'),
+    toast: document.getElementById('toast')
+  };
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function escRe(s){ return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function normName(s){ return String(s == null ? '' : s).toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim(); }
+  function fmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+  function plural(n, one, few, many){
+    var m10 = n % 10, m100 = n % 100;
+    if(m10 === 1 && m100 !== 11) return one;
+    if(m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+    return many;
+  }
+
+  function formatDate(s){
+    if(!s) return '';
+    s = String(s).trim();
+    if(s.indexOf('T') !== -1) s = s.split('T')[0];
+    if(/^\d{2}\.\d{2}\.\d{4}$/.test(s)) return s;
+    var p = s.split('-');
+    if(p.length === 3 && /^\d{4}$/.test(p[0]) && /^\d{2}$/.test(p[1]) && /^\d{2}$/.test(p[2])) {
+      return p[2] + '.' + p[1] + '.' + p[0];
+    }
+    return s;
+  }
+
+  function extractHostFromToken(token){
+    var s = String(token == null ? '' : token).trim();
+    if(!s) return '';
+    s = s.replace(/^[a-z][a-z0-9+.-]*:\s*\/{0,2}/i, '');
+    s = s.split(/[\/?#]/)[0];
+    s = s.split('@').pop();
+    s = s.replace(/:\d+$/, '');
+    s = s.replace(/\.+$/, '');
+    return s.toLowerCase();
+  }
+
+  function domainKey(d){
+    return extractHostFromToken(d).replace(/^www\./, '');
+  }
+
+  function isEmailLike(s){
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s == null ? '' : s).trim());
+  }
+
+  function isDomainLike(host){
+    var h = String(host == null ? '' : host).trim().toLowerCase();
+    if(!h) return false;
+    if(h.indexOf('.') === -1) return false;
+    if(/^\d{1,2}\.\d{1,2}\.\d{4}$/.test(h)) return false;
+    if(/^[\d.]+$/.test(h)) return false;
+    if(!/[a-zа-яё]/i.test(h)) return false;
+    return /^(?:[a-zа-яё0-9-]+\.)+[a-zа-яё]{2,}$/i.test(h);
+  }
+
+  function siteHref(s){
+    var str = String(s == null ? '' : s).trim().replace(/\s+/g, '');
+    if(!str) return '';
+    var m = str.match(/^([a-z][a-z0-9+.-]*):\/{0,2}(.*)$/i);
+    if(m){
+      var scheme = m[1].toLowerCase();
+      var rest = m[2].replace(/^\/+/, '');
+      if((scheme === 'http' || scheme === 'https') && rest){
+        return scheme + '://' + rest;
+      }
+    }
+    return 'http://' + str;
+  }
+
+  function emailHref(e){
+    return 'mailto:' + String(e == null ? '' : e).replace(/\s+/g, '');
+  }
+
+  function highlight(text, tokens){
+    if(!tokens || !tokens.length || !text) return esc(text);
+    var html = esc(text);
+    for(var i=0; i<tokens.length; i++){
+      var t = tokens[i];
+      if(!t) continue;
+      var re = new RegExp('(' + escRe(esc(t)) + ')', 'gi');
+      html = html.replace(re, '<mark>$1</mark>');
+    }
+    return html;
+  }
+
+  function currentSignificance(significanceList){
+    if(!Array.isArray(significanceList) || !significanceList.length) return null;
+    // Актуальная — у которой нет даты_утраты; если несколько, берём последнюю по дате решения
+    var active = significanceList.filter(function(s){ return !s.дата_утраты; });
+    if(active.length) return active[active.length - 1];
+    return null;
+  }
+
+  function mapRecord(it){
+    var sites = it['Сайты']; if(!Array.isArray(sites)) sites = [];
+    var domains = it['Домены']; if(!Array.isArray(domains)) domains = [];
+    var phones = it['Телефоны']; if(!Array.isArray(phones)) phones = [];
+    var faxes = it['Факсы']; if(!Array.isArray(faxes)) faxes = [];
+    var emails = it['Email']; if(!Array.isArray(emails)) emails = [];
+    var significance = it['Значимость']; if(!Array.isArray(significance)) significance = [];
+    return {
+      id: String(it['ID'] || '').trim(),
+      ogrn: String(it['ОГРН'] || '').trim(),
+      inn: String(it['ИНН'] || '').trim(),
+      reg_num_ops: String(it['Рег. номер оператора ПС'] || '').trim(),
+      reg_num_ko: String(it['Рег. номер КО'] || '').trim(),
+      status: String(it['Статус'] || '').trim(),
+      category: String(it['Категория'] || '').trim(),
+      sheet: String(it['Лист'] || '').trim(),
+      operator_name: String(it['Полное наименование оператора'] || '').trim(),
+      short_name: String(it['Сокращённое наименование'] || '').trim(),
+      ps_name: String(it['Наименование платежной системы'] || '').trim(),
+      address: String(it['Адрес'] || '').trim(),
+      reg_date: String(it['Дата регистрации'] || '').trim(),
+      exclusion_date: String(it['Дата исключения'] || '').trim(),
+      exclusion_order: String(it['Приказ об исключении'] || '').trim(),
+      significance: significance,
+      sites: sites.map(function(s){ return String(s || '').trim(); }).filter(Boolean),
+      domains: domains.map(function(d){ return String(d || '').trim(); }).filter(Boolean),
+      phones: phones.map(function(p){ return String(p || '').trim(); }).filter(Boolean),
+      faxes: faxes.map(function(f){ return String(f || '').trim(); }).filter(Boolean),
+      emails: emails.map(function(e){ return String(e || '').trim(); }).filter(Boolean)
+    };
+  }
+
+  function parseQuery(q){
+    var rawTokens = String(q == null ? '' : q).trim().split(/\s+/).filter(Boolean);
+
+    return rawTokens.map(function(raw){
+      var t = String(raw || '').trim();
+
+      if(/^\d{10}$/.test(t)) return { inn: t };
+      if(/^\d{13}$/.test(t)) return { ogrn: t };
+      // 4 цифры — рег. номер оператора ПС (0002, 0025, 0051)
+      if(/^\d{4}$/.test(t)) return { reg_num_ops: t };
+
+      if(isEmailLike(t)) return { text: normName(t) };
+
+      var host = extractHostFromToken(t);
+      if(host && isDomainLike(host)){
+        return { domain: domainKey(host) };
+      }
+
+      return { text: normName(t) };
+    });
+  }
+
+  function isPureId(parsed){
+    return parsed.length === 1 && (parsed[0].inn || parsed[0].ogrn || parsed[0].domain || parsed[0].reg_num_ops);
+  }
+
+  // Haystack для ОПС: НЕ включает Статус / Категорию / Лист / Значимость.
+  // Включает все рег. номера, обе сущности (ПС + оператор), контакты.
+  function recordBlob(r){
+    var parts = [
+      r.id, r.ogrn, r.inn, r.reg_num_ops, r.reg_num_ko,
+      r.operator_name, r.short_name, r.ps_name, r.address,
+      r.reg_date, formatDate(r.reg_date),
+      r.exclusion_date, formatDate(r.exclusion_date),
+      r.exclusion_order
+    ];
+    if(r.sites && r.sites.length) parts.push(r.sites.join(' '));
+    if(r.domains && r.domains.length) parts.push(r.domains.join(' '));
+    if(r.phones && r.phones.length) parts.push(r.phones.join(' '));
+    if(r.faxes && r.faxes.length) parts.push(r.faxes.join(' '));
+    if(r.emails && r.emails.length) parts.push(r.emails.join(' '));
+    return normName(parts.join(' '));
+  }
+
+  function recordMatches(r, parsed){
+    var blob = r.blob || recordBlob(r);
+    for(var i=0; i<parsed.length; i++){
+      var p = parsed[i];
+      if(p.inn){
+        if(r.inn !== p.inn) return false;
+      } else if(p.ogrn){
+        if(r.ogrn !== p.ogrn) return false;
+      } else if(p.reg_num_ops){
+        if(r.reg_num_ops !== p.reg_num_ops) return false;
+      } else if(p.domain){
+        var d = p.domain;
+        var found = false;
+        for(var k=0; k<r.domains.length; k++){
+          var rd = domainKey(r.domains[k]);
+          if(rd === d) { found = true; break; }
+        }
+        if(!found) return false;
+      } else {
+        if(blob.indexOf(p.text) === -1) return false;
+      }
+    }
+    return true;
+  }
+
+  function passesFilters(r){
+    var s = els.statusFilter.value;
+    if(s && s !== ALL_STATUS && r.status !== s) return false;
+    return true;
+  }
+
+  function filtersActive(){
+    return els.statusFilter.value !== effectiveDefaultStatus;
+  }
+
+  function optionHTML(value){
+    return '<option value="' + esc(value) + '">' + esc(value) + '</option>';
+  }
+
+  function populateFilters(){
+    var statuses = {};
+    for(var i=0; i<DATA.length; i++){
+      var s = DATA[i].status;
+      if(s) statuses[s] = 1;
+    }
+
+    var prio = {};
+    prio[DEFAULT_STATUS] = 0;
+    prio[INACTIVE_STATUS] = 1;
+
+    var list = Object.keys(statuses).sort(function(a,b){
+      var pa = prio[a] != null ? prio[a] : 99;
+      var pb = prio[b] != null ? prio[b] : 99;
+      return pa - pb;
+    });
+
+    effectiveDefaultStatus = list.indexOf(DEFAULT_STATUS) >= 0 ? DEFAULT_STATUS : (list[0] || ALL_STATUS);
+
+    var html = '';
+    for(var j=0; j<list.length; j++) html += optionHTML(list[j]);
+    html += optionHTML(ALL_STATUS);
+    els.statusFilter.innerHTML = html;
+    els.statusFilter.value = effectiveDefaultStatus;
+  }
+
+  var LOADING_PHASES = [
+    'Загрузка реестра операторов платёжных систем',
+    'Распаковка данных',
+    'Подготовка справочника'
+  ];
+  var loadingIdx = 0;
+
+  function startLoadingTicker(){
+    stopLoadingTicker();
+    loadingInterval = setInterval(function(){
+      if(!els.loadingText || !els.loadingText.isConnected){
+        stopLoadingTicker();
+        return;
+      }
+      loadingIdx = (loadingIdx + 1) % LOADING_PHASES.length;
+      els.loadingText.textContent = LOADING_PHASES[loadingIdx];
+    }, 1500);
+  }
+  function stopLoadingTicker(){
+    if(loadingInterval){
+      clearInterval(loadingInterval);
+      loadingInterval = null;
+    }
+  }
+
+  async function loadJsonGz(url){
+    var r = await fetch(url, { cache: 'no-cache' });
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    if(typeof DecompressionStream === 'undefined') throw new Error('DecompressionStream не поддерживается браузером');
+    var decompressed = r.body.pipeThrough(new DecompressionStream('gzip'));
+    var text = await new Response(decompressed).text();
+    return JSON.parse(text);
+  }
+
+  function syncCodeToUrl(code){
+    var url = new URL(window.location);
+    if(code) url.searchParams.set('code', code);
+    else url.searchParams.delete('code');
+    history.replaceState(null, '', url.toString());
+  }
+  function clearCodeFromUrl(){ syncCodeToUrl(null); }
+
+  function updateClearVisibility(){
+    var hasQuery = String(els.q.value || '').length > 0;
+    var hasCode = !!activeDeepLinkCode;
+    els.clearAll.style.display = (hasQuery || hasCode || filtersActive()) ? 'block' : 'none';
+  }
+
+  function statusFooterLabel(st){
+    if(st === DEFAULT_STATUS) return 'действующих';
+    if(st === INACTIVE_STATUS) return 'исключённых';
+    return String(st || '').toLowerCase();
+  }
+
+  function buildHighlightTokens(){
+    var raw = String(els.q.value || '').trim().split(/\s+/).filter(Boolean);
+    var extra = [];
+
+    for(var i=0; i<currentParsed.length; i++){
+      var p = currentParsed[i];
+      if(p.domain) extra.push(p.domain);
+      else if(p.inn) extra.push(p.inn);
+      else if(p.ogrn) extra.push(p.ogrn);
+      else if(p.reg_num_ops) extra.push(p.reg_num_ops);
+    }
+
+    return raw.concat(extra).filter(Boolean);
+  }
+
+  async function boot(){
+    try{
+      startLoadingTicker();
+
+      var raw = await loadJsonGz(HUB_DATA + 'payment_systems.json.gz');
+      META = await loadJsonGz(HUB_DATA + 'payment_systems_meta.json.gz');
+
+      if(!Array.isArray(raw)) throw new Error('bad data shape');
+
+      DATA = raw.map(mapRecord);
+
+      for(var i=0; i<DATA.length; i++){
+        DATA[i].blob = recordBlob(DATA[i]);
+      }
+
+      populateFilters();
+
+      if(META){
+        ACT_DATE = formatDate(META.actualization_date || '—') || '—';
+        var n = Number(META.records_count || DATA.length);
+        var baseStats = 'В справочнике ' + fmt(n) + ' ' + plural(n, 'запись', 'записи', 'записей') + '.';
+
+        var activeCount = 0;
+        var inactiveCount = 0;
+        var significanceCount = 0;
+        var multiPsCount = 0;
+
+        var cc = META.category_counts || null;
+        if(cc && typeof cc === 'object'){
+          activeCount = Number(cc[DEFAULT_STATUS] || 0);
+          inactiveCount = Number(cc[INACTIVE_STATUS] || 0);
+        } else {
+          for(var j=0; j<DATA.length; j++){
+            if(DATA[j].status === DEFAULT_STATUS) activeCount++;
+            else if(DATA[j].status === INACTIVE_STATUS) inactiveCount++;
+          }
+        }
+
+        for(var k=0; k<DATA.length; k++){
+          if(currentSignificance(DATA[k].significance)) significanceCount++;
+        }
+
+        if(META.records_with_significance_count != null){
+          significanceCount = Number(META.records_with_significance_count || 0);
+        }
+        if(META.operators_with_multiple_ps_count != null){
+          multiPsCount = Number(META.operators_with_multiple_ps_count || 0);
+        }
+
+        var parts = [];
+        if(activeCount) parts.push(fmt(activeCount) + ' ' + statusFooterLabel(DEFAULT_STATUS));
+        if(inactiveCount) parts.push(fmt(inactiveCount) + ' ' + statusFooterLabel(INACTIVE_STATUS));
+        if(significanceCount) parts.push(fmt(significanceCount) + ' со значимостью');
+        if(multiPsCount) parts.push(fmt(multiPsCount) + ' операторов с несколькими ПС');
+
+        els.footstats.textContent = baseStats + (parts.length ? ' ' + parts.join(' · ') + '.' : '') + ' Все записи из выгрузки.';
+        els.footdate.textContent = 'Данные актуальны на: ' + ACT_DATE;
+      }
+
+      stopLoadingTicker();
+      els.status.style.display = 'none';
+
+      var urlParams = new URLSearchParams(window.location.search);
+      var codeParam = urlParams.get('code');
+      var qParam = urlParams.get('q');
+
+      if(codeParam){
+        var found = DATA.filter(function(r){ return r.id === codeParam; });
+        if(found.length){
+          activeDeepLinkCode = codeParam;
+          els.statusFilter.value = ALL_STATUS;
+        } else {
+          els.q.value = codeParam;
+        }
+      } else if(qParam){
+        els.q.value = qParam;
+      }
+
+      if(!activeDeepLinkCode){
+        currentParsed = parseQuery(els.q.value);
+        currentPureId = isPureId(currentParsed);
+        if(currentPureId){
+          els.statusFilter.value = ALL_STATUS;
+        }
+      }
+
+      runSearch();
+    }catch(err){
+      console.error(err);
+      stopLoadingTicker();
+      els.status.innerHTML = '<div class="err">Ошибка загрузки: ' + esc(err.message) + '</div>' +
+        '<div style="margin-top:12px"><button class="action-btn" onclick="location.reload()">Повторить</button></div>';
+    }
+  }
+
+  function runSearch(){
+    if(activeDeepLinkCode){
+      view.list = DATA.filter(function(r){ return r.id === activeDeepLinkCode; });
+      currentParsed = [];
+      currentPureId = false;
+    } else {
+      currentParsed = parseQuery(els.q.value);
+      currentPureId = isPureId(currentParsed);
+      view.list = DATA.filter(function(r){
+        return recordMatches(r, currentParsed) && (currentPureId || passesFilters(r));
+      });
+    }
+
+    view.shown = 0;
+    els.results.innerHTML = '';
+    renderCount();
+    renderMore();
+    appendPage();
+    updateClearVisibility();
+  }
+
+  function renderCount(){
+    var total = view.list.length;
+    var shown = Math.min(view.shown, total);
+    els.count.innerHTML = 'Найдено: <b>' + fmt(total) + '</b> · Показано: <b>' + fmt(shown) + '</b>';
+  }
+
+  function renderMore(){
+    var total = view.list.length;
+    var shown = Math.min(view.shown, total);
+    if(shown >= total || total === 0){
+      els.more.hidden = true;
+    } else {
+      els.more.hidden = false;
+      els.more.textContent = 'Показать ещё +' + PAGE + ' (показано ' + fmt(shown) + ' из ' + fmt(total) + ')';
+    }
+  }
+
+  function noResultHTML(){
+    var msg = 'Не найдено в выгрузке на ' + esc(ACT_DATE) + '.';
+
+    if(currentPureId){
+      var p0 = currentParsed[0];
+
+      if(p0.domain){
+        msg = 'Домен «' + esc(p0.domain) + '» не найден в выгрузке на ' + esc(ACT_DATE) + '.';
+        msg += '<br>Попробуйте другой адрес сайта, название платёжной системы, оператора, ИНН или ОГРН.';
+      } else {
+        var kind, value;
+        if(p0.inn){ kind = 'ИНН'; value = p0.inn; }
+        else if(p0.ogrn){ kind = 'ОГРН'; value = p0.ogrn; }
+        else if(p0.reg_num_ops){ kind = 'рег. номер оператора ПС'; value = p0.reg_num_ops; }
+        else { kind = 'запрос'; value = p0.text; }
+
+        msg += '<br>Запрос «' + esc(value) + '» похож на ' + kind + '.';
+        msg += '<br>Это реестр российских операторов платёжных систем. Иностранные платёжные системы Банк России ведёт отдельным реестром. Возможно, оператор ещё не включён в реестр или указан другой ИНН / ОГРН.';
+      }
+    } else if(filtersActive()){
+      msg += '<br>Возможно, записи скрыты текущими фильтрами.';
+      msg += '<div class="noresult_actions">';
+      if(els.statusFilter.value !== ALL_STATUS){
+        msg += '<button type="button" class="action-btn" data-action="all-statuses">Показать все статусы</button>';
+      }
+      msg += '<button type="button" class="action-btn" data-action="clear-all">Сбросить всё</button>';
+      msg += '</div>';
+    } else {
+      msg += '<br>Попробуйте изменить запрос: название ПС, оператора, ИНН, ОГРН или домен.';
+    }
+
+    return '<div class="noresult">' + msg + '</div>';
+  }
+
+  function appendPage(){
+    var total = view.list.length;
+    if(total === 0){
+      els.results.innerHTML = noResultHTML();
+      renderCount();
+      renderMore();
+      return;
+    }
+
+    var end = Math.min(view.shown + PAGE, total);
+    var html = [];
+    var queryTokens = buildHighlightTokens();
+
+    // Группировка по ОГРН при поиске по ОГРН (один оператор — несколько ПС)
+    var groupByOgrn = currentParsed.length === 1 && currentParsed[0].ogrn;
+    var lastOgrn = null;
+
+    for(var i=view.shown; i<end; i++){
+      var r = view.list[i];
+      if(groupByOgrn && r.ogrn !== lastOgrn){
+        if(lastOgrn !== null) html.push('</div>');
+        html.push('<div class="group-header" title="Все платёжные системы одного оператора">🏢 Оператор: ' + esc(r.operator_name) + ' (ОГРН ' + esc(r.ogrn) + ')</div>');
+        html.push('<div class="grouped-cards" style="display:flex; flex-direction:column; gap:12px;">');
+        lastOgrn = r.ogrn;
+      }
+      html.push(cardHTML(r, queryTokens, groupByOgrn));
+    }
+    if(groupByOgrn && lastOgrn !== null) html.push('</div>');
+
+    els.results.insertAdjacentHTML('beforeend', html.join(''));
+
+    bindShareButtons();
+
+    view.shown = end;
+    renderCount();
+    renderMore();
+  }
+
+  function bindShareButtons(){
+    if(!window.customElements || !customElements.get('klassik-share')){
+      return;
+    }
+    var slots = els.results.querySelectorAll('.share-slot');
+    for(var j=0; j<slots.length; j++){
+      var fallback = slots[j].querySelector('.btn-share-fallback');
+      if(!fallback) continue;
+
+      var shareText = slots[j].getAttribute('data-share-text');
+
+      var el = document.createElement('klassik-share');
+      el.setAttribute('catalog', 'payment-systems-registry');
+      el.setAttribute('title', 'Реестр операторов платёжных систем');
+      el.setAttribute('text', shareText);
+      el.setAttribute('url', '');
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'action-btn';
+      btn.title = 'Поделиться этой записью';
+      btn.setAttribute('aria-label', 'Поделиться записью');
+      btn.textContent = '📤 Поделиться';
+
+      el.appendChild(btn);
+      slots[j].replaceChild(el, fallback);
+    }
+  }
+
+  if(window.customElements){
+    customElements.whenDefined('klassik-share').then(bindShareButtons);
+  }
+
+  function statusBadgeHTML(r){
+    var html = '';
+    if(r.status === DEFAULT_STATUS){
+      html += '<span class="status-badge status-active" title="Действующий оператор по данным выгрузки Банка России">🟢 Действующий</span>';
+    } else {
+      html += '<span class="status-badge status-inactive" title="Оператор исключён из реестра">🔴 ' + esc(r.status || INACTIVE_STATUS) + '</span>';
+    }
+    var cur = currentSignificance(r.significance);
+    if(cur){
+      html += '<span class="status-badge status-significance" title="Платёжная система имеет особый статус значимости">🏛 ' + esc(cur.категория) + '</span>';
+    }
+    return html;
+  }
+
+  function detailRow(lbl, val, title, queryTokens){
+    if(!val) return '';
+    return '<div title="' + esc(title) + '"><span class="lbl">' + esc(lbl) + '</span> <span class="val">' + highlight(val, queryTokens) + '</span></div>';
+  }
+
+  function detailDateRow(lbl, val, title, queryTokens){
+    var d = formatDate(val);
+    if(!d) return '';
+    return '<div title="' + esc(title) + '"><span class="lbl">' + esc(lbl) + '</span> <span class="val">' + highlight(d, queryTokens) + '</span></div>';
+  }
+
+  function significanceBlockHTML(r){
+    if(!r.significance || !r.significance.length) return '';
+    var cur = currentSignificance(r.significance);
+    var history = r.significance;
+
+    var html = '<div class="significance-block" title="Значимость платёжной системы — особый правовой статус с повышенными требованиями Банка России">';
+
+    if(cur){
+      html += '<div class="sig-current">🏛 ' + esc(cur.категория) + (cur.дата_решения ? ' (с ' + esc(formatDate(cur.дата_решения)) + ')' : '') + '</div>';
+    }
+
+    if(history.length > 1 || (history.length === 1 && history[0].дата_утраты)){
+      html += '<details><summary>История изменений (' + history.length + ')</summary>';
+      html += '<div class="sig-history">';
+      for(var i=0; i<history.length; i++){
+        var h = history[i];
+        var isLost = !!h.дата_утраты;
+        html += '<div class="sig-history-item">';
+        html += '<b>' + esc(h.категория) + '</b>';
+        if(h.дата_решения) html += ' — решение ' + esc(formatDate(h.дата_решения));
+        if(h.дата_внесения) html += ', внесено ' + esc(formatDate(h.дата_внесения));
+        if(isLost){
+          html += '<br><span class="sig-lost">Утратила статус ' + esc(formatDate(h.дата_утраты)) + '</span>';
+        } else {
+          html += '<br><span style="color:var(--ok);font-weight:500">Актуальна</span>';
+        }
+        html += '</div>';
+      }
+      html += '</div></details>';
+    }
+
+    html += '</div>';
+    return html;
+  }
+
+  function cardHTML(r, queryTokens, isGrouped){
+    var isHighlight = (r.id === activeDeepLinkCode);
+    var idLabel = 'ОГРН: ' + r.ogrn + ' · Рег. №: ' + r.reg_num_ops;
+    var idTitle = 'ОГРН и регистрационный номер оператора ПС — нажмите, чтобы скопировать ОГРН';
+
+    var shareUrl = window.location.origin + window.location.pathname + '?code=' + encodeURIComponent(r.id);
+    var shareLines = [
+      r.ps_name,
+      'Оператор: ' + r.operator_name,
+      shareUrl,
+      'Статус: ' + (r.status || '—')
+    ];
+    var cur = currentSignificance(r.significance);
+    if(cur) shareLines.push('Значимость: ' + cur.категория);
+    if(r.inn) shareLines.push('ИНН: ' + r.inn);
+    if(r.ogrn) shareLines.push('ОГРН: ' + r.ogrn);
+    shareLines.push('Рег. № оператора ПС: ' + r.reg_num_ops);
+    if(r.reg_num_ko) shareLines.push('Рег. № КО: ' + r.reg_num_ko);
+    if(r.reg_date) shareLines.push('Дата регистрации: ' + formatDate(r.reg_date));
+    if(r.exclusion_date) shareLines.push('Дата исключения: ' + formatDate(r.exclusion_date));
+    if(r.exclusion_order) shareLines.push('Приказ: ' + r.exclusion_order);
+    if(r.address) shareLines.push('Адрес: ' + r.address);
+    if(r.sites && r.sites.length) shareLines.push('Сайты: ' + r.sites.join(', '));
+    if(r.phones && r.phones.length) shareLines.push('Телефоны: ' + r.phones.join(', '));
+    if(r.faxes && r.faxes.length) shareLines.push('Факсы: ' + r.faxes.join(', '));
+    if(r.emails && r.emails.length) shareLines.push('Email: ' + r.emails.join(', '));
+    shareLines.push('Источник: Банк России, выгрузка на ' + ACT_DATE);
+    var shareText = shareLines.join('\n');
+
+    var details = [];
+
+    var reqLine = '';
+    if(r.inn){
+      reqLine += '<span class="lbl">ИНН:</span> <span class="val">' + highlight(r.inn, queryTokens) + '</span>';
+    }
+    if(r.ogrn){
+      if(reqLine) reqLine += ' · ';
+      reqLine += '<span class="lbl">ОГРН:</span> <span class="val">' + highlight(r.ogrn, queryTokens) + '</span>';
+    }
+    if(reqLine){
+      details.push('<div title="Реквизиты юридического лица-оператора">' + reqLine + '</div>');
+    }
+
+    if(r.reg_num_ops){
+      details.push(detailRow('Рег. номер оператора ПС:', r.reg_num_ops, 'Внутренний регистрационный номер оператора в реестре Банка России', queryTokens));
+    }
+    if(r.reg_num_ko){
+      details.push(detailRow('Рег. номер КО (книга госрегистрации):', r.reg_num_ko, 'Регистрационный номер кредитной организации в Книге госрегистрации ЦБ (только для банков)', queryTokens));
+    }
+
+    details.push(detailRow('Сокращённое наименование:', r.short_name, 'Сокращённое наименование оператора', queryTokens));
+    details.push(detailDateRow('Дата регистрации:', r.reg_date, 'Дата регистрации оператора Банком России', queryTokens));
+    if(r.exclusion_date){
+      details.push(detailDateRow('Дата исключения:', r.exclusion_date, 'Дата исключения из реестра', queryTokens));
+    }
+    if(r.exclusion_order){
+      details.push(detailRow('Приказ об исключении:', r.exclusion_order, 'Документ-основание исключения из реестра', queryTokens));
+    }
+    details.push(detailRow('Адрес:', r.address, 'Адрес юридического лица из ЕГРЮЛ', queryTokens));
+
+    // Красная плашка для исключённых
+    var warnHtml = '';
+    if(r.status === INACTIVE_STATUS){
+      var exclDate = formatDate(r.exclusion_date);
+      var exclText = exclDate ? 'Дата исключения: ' + exclDate : 'Дата исключения в выгрузке не указана';
+      var orderText = r.exclusion_order ? '<br>Приказ: ' + esc(r.exclusion_order) : '';
+      warnHtml = '<div class="warn-block" title="Оператор исключён из реестра Банка России">⚠️ Оператор исключён из реестра Банка России.<br>' + esc(exclText) + orderText + '</div>';
+    }
+
+    var contactsBlocks = [];
+
+    if(r.sites && r.sites.length){
+      var siteChips = [];
+      for(var k=0; k<r.sites.length; k++){
+        var s = r.sites[k];
+        var href = siteHref(s);
+        if(!href) continue;
+        siteChips.push('<a class="chip-link" href="' + esc(href) + '" target="_blank" rel="noopener nofollow" title="Открыть сайт ' + esc(s) + '">' + highlight(s, queryTokens) + '</a>');
+      }
+      if(siteChips.length){
+        contactsBlocks.push('<div title="Официальные сайты из выгрузки Банка России"><span class="lbl">Сайты:</span><div class="chips-list">' + siteChips.join('') + '</div></div>');
+      }
+    }
+
+    if(r.domains && r.domains.length){
+      var domChips = [];
+      for(var k=0; k<r.domains.length; k++){
+        domChips.push('<span class="chip" title="Домен">' + highlight(r.domains[k], queryTokens) + '</span>');
+      }
+      contactsBlocks.push('<div title="Домены сайтов"><span class="lbl">Домены:</span><div class="chips-list">' + domChips.join('') + '</div></div>');
+    }
+
+    if(r.phones && r.phones.length){
+      var phChips = [];
+      for(var k=0; k<r.phones.length; k++){
+        var ph = r.phones[k];
+        var telHref = 'tel:' + ph.replace(/[^\d+]/g, '');
+        phChips.push('<a class="chip-link" href="' + esc(telHref) + '" title="Позвонить по номеру ' + esc(ph) + '">' + highlight(ph, queryTokens) + '</a>');
+      }
+      contactsBlocks.push('<div title="Контактные телефоны"><span class="lbl">Телефоны:</span><div class="chips-list">' + phChips.join('') + '</div></div>');
+    }
+
+    if(r.faxes && r.faxes.length){
+      var fChips = [];
+      for(var k=0; k<r.faxes.length; k++){
+        var fx = r.faxes[k];
+        var faxHref = 'tel:' + fx.replace(/[^\d+]/g, '');
+        fChips.push('<a class="chip-link" href="' + esc(faxHref) + '" title="Факс: ' + esc(fx) + '">' + highlight(fx, queryTokens) + '</a>');
+      }
+      contactsBlocks.push('<div title="Номера факсов"><span class="lbl">Факсы:</span><div class="chips-list">' + fChips.join('') + '</div></div>');
+    }
+
+    if(r.emails && r.emails.length){
+      var emChips = [];
+      for(var k=0; k<r.emails.length; k++){
+        var em = r.emails[k];
+        emChips.push('<a class="chip-link" href="' + esc(emailHref(em)) + '" title="Написать на ' + esc(em) + '">' + highlight(em, queryTokens) + '</a>');
+      }
+      contactsBlocks.push('<div title="Адреса электронной почты"><span class="lbl">Email:</span><div class="chips-list">' + emChips.join('') + '</div></div>');
+    }
+
+    var contactsHtml = contactsBlocks.length ? '<div class="details-grid">' + contactsBlocks.join('') + '</div>' : '';
+
+    var cardClass = 'card';
+    if(isHighlight) cardClass += ' highlight';
+    if(isGrouped) cardClass += ' grouped';
+
+    return '<article class="' + cardClass + '">' +
+      '<div class="row1">' +
+        '<span class="id-badge" data-id="' + esc(r.ogrn) + '" title="' + esc(idTitle) + '">' + highlight(idLabel, queryTokens) + '</span>' +
+        statusBadgeHTML(r) +
+        '<span class="type-badge" title="Оператор платёжной системы">💳 ОПЕРАТОР ПС</span>' +
+      '</div>' +
+      '<div class="name" title="Наименование платёжной системы — главный объект поиска">' + highlight(r.ps_name, queryTokens) + '</div>' +
+      '<div class="operator-name" title="Юридическое лицо, управляющее платёжной системой">' + highlight(r.operator_name, queryTokens) + '</div>' +
+      warnHtml +
+      significanceBlockHTML(r) +
+      '<div class="details-grid">' + details.filter(Boolean).join('') + '</div>' +
+      contactsHtml +
+      '<div class="actions">' +
+        '<div class="share-slot" data-id="' + esc(r.id) + '" data-share-text="' + esc(shareText) + '" title="Поделиться карточкой">' +
+          '<button type="button" class="action-btn btn-share-fallback" data-id="' + esc(r.id) + '" title="Поделиться этой записью" aria-label="Поделиться записью">📤 Поделиться</button>' +
+        '</div>' +
+      '</div>' +
+    '</article>';
+  }
+
+  var debTimer = null;
+  els.q.addEventListener('input', function(){
+    activeDeepLinkCode = null;
+    clearCodeFromUrl();
+    clearTimeout(debTimer);
+    debTimer = setTimeout(runSearch, 180);
+  });
+
+  els.statusFilter.addEventListener('change', function(){
+    activeDeepLinkCode = null;
+    clearCodeFromUrl();
+    runSearch();
+  });
+
+  function clearAllAction(){
+    els.q.value = '';
+    els.statusFilter.value = effectiveDefaultStatus;
+    activeDeepLinkCode = null;
+    clearCodeFromUrl();
+    runSearch();
+    els.q.focus();
+  }
+
+  els.clearAll.addEventListener('click', clearAllAction);
+  els.more.addEventListener('click', appendPage);
+
+  els.results.addEventListener('click', function(ev){
+    var idBadge = ev.target.closest('.id-badge');
+    if(idBadge){
+      var id = idBadge.getAttribute('data-id');
+      navigator.clipboard.writeText(id).then(function(){
+        showToast('Скопировано: ' + id);
+        try { if(window.ym) window.ym(105817342, 'reachGoal', 'payment_systems_copy_id'); } catch(e){}
+        try { if(window.gtag) window.gtag('event', 'copy_id', { id: id, registry: 'payment_systems' }); } catch(e){}
+      }).catch(function(){
+        showToast('Не удалось скопировать');
+      });
+      return;
+    }
+
+    var actionBtn = ev.target.closest('[data-action]');
+    if(actionBtn){
+      var action = actionBtn.getAttribute('data-action');
+      if(action === 'all-statuses'){
+        els.statusFilter.value = ALL_STATUS;
+        runSearch();
+      } else if(action === 'clear-all'){
+        clearAllAction();
+      }
+    }
+  });
+
+  var toastTimer = null;
+  function showToast(msg){
+    els.toast.textContent = msg;
+    els.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ els.toast.classList.remove('show'); }, 1800);
+  }
+
+  function onScroll(){
+    var y = window.scrollY || document.documentElement.scrollTop;
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    els.fabUp.classList.toggle('show', y > 300);
+    els.fabDown.classList.toggle('show', y > 300 && y < max - 40);
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  els.fabUp.addEventListener('click', function(){ window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  els.fabDown.addEventListener('click', function(){ window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); });
+
+  boot();
+})();
+</script>
+</body>
+</html>
