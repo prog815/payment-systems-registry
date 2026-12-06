@@ -306,6 +306,15 @@
   .action-btn:hover{background:var(--accent); color:var(--brand-d); border-color:var(--accent)}
   .action-btn[aria-disabled="true"]{opacity:.55; cursor:not-allowed}
 
+  .cross-link-btn{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:12px; font-weight:500; color:var(--muted);
+    background:var(--bg); border:1px solid var(--line);
+    border-radius:6px; padding:6px 10px; cursor:pointer;
+    opacity:.9; font-family:inherit; margin-top:4px; text-decoration:none;
+  }
+  .cross-link-btn:hover{border-color:var(--brand); color:var(--brand); text-decoration:none}
+
   .share-slot{display:inline-flex}
   .share-slot klassik-share{display:inline-flex; align-items:center}
 
@@ -392,10 +401,11 @@
     <div class="searchbar">
       <input id="q" type="text" autocomplete="off" spellcheck="false"
              placeholder="Введите название ПС, оператора, ИНН, ОГРН или домен..."
-             title="Точный поиск: 10 цифр — ИНН, 13 цифр — ОГРН (все ПС оператора), 4 цифры — рег. номер оператора ПС, домен или ссылка — по сайту оператора. Статус выбирается фильтром ниже.">
+             title="Точный поиск: 10 цифр — ИНН, 13 цифр — ОГРН (все ПС оператора), 4 цифры — рег. номер оператора ПС, домен или ссылка — по сайту оператора. Статус и значимость выбираются фильтрами ниже.">
     </div>
     <div class="filters">
       <select id="status-filter" title="Фильтр по статусу оператора"></select>
+      <select id="significance-filter" title="Фильтр по значимости платёжной системы"></select>
     </div>
   </div>
 
@@ -487,12 +497,21 @@
   var ALL_STATUS = 'Все статусы';
   var effectiveDefaultStatus = DEFAULT_STATUS;
 
+  var DEFAULT_SIGNIFICANCE = 'Любая';
+  var ALL_SIGNIFICANCE = 'Любая';
+  var SIG_ACTIVE = 'Только значимые';
+  var SIG_NONE = 'Без значимости';
+  var SIG_SYSTEM = 'Системно значимая';
+  var SIG_NATIONAL = 'Национально значимая';
+  var SIG_SOCIAL = 'Социально значимая';
+
   // Миграция на хаб: данные читаются отсюда (тот же origin => CORS не нужен)
   var HUB_DATA = 'https://prog815.github.io/data/payment_systems/';
 
   var els = {
     q: document.getElementById('q'),
     statusFilter: document.getElementById('status-filter'),
+    significanceFilter: document.getElementById('significance-filter'),
     clearAll: document.getElementById('clear-all'),
     count: document.getElementById('count'),
     status: document.getElementById('status'),
@@ -594,8 +613,7 @@
 
   function currentSignificance(significanceList){
     if(!Array.isArray(significanceList) || !significanceList.length) return null;
-    // Актуальная — у которой нет даты_утраты; если несколько, берём последнюю по дате решения
-    var active = significanceList.filter(function(s){ return !s.дата_утраты; });
+    var active = significanceList.filter(function(s){ return !s['дата_утраты']; });
     if(active.length) return active[active.length - 1];
     return null;
   }
@@ -640,7 +658,6 @@
 
       if(/^\d{10}$/.test(t)) return { inn: t };
       if(/^\d{13}$/.test(t)) return { ogrn: t };
-      // 4 цифры — рег. номер оператора ПС (0002, 0025, 0051)
       if(/^\d{4}$/.test(t)) return { reg_num_ops: t };
 
       if(isEmailLike(t)) return { text: normName(t) };
@@ -658,8 +675,6 @@
     return parsed.length === 1 && (parsed[0].inn || parsed[0].ogrn || parsed[0].domain || parsed[0].reg_num_ops);
   }
 
-  // Haystack для ОПС: НЕ включает Статус / Категорию / Лист / Значимость.
-  // Включает все рег. номера, обе сущности (ПС + оператор), контакты.
   function recordBlob(r){
     var parts = [
       r.id, r.ogrn, r.inn, r.reg_num_ops, r.reg_num_ko,
@@ -704,11 +719,23 @@
   function passesFilters(r){
     var s = els.statusFilter.value;
     if(s && s !== ALL_STATUS && r.status !== s) return false;
+    var sig = els.significanceFilter.value;
+    if(sig && sig !== ALL_SIGNIFICANCE){
+      var cur = currentSignificance(r.significance);
+      if(sig === SIG_ACTIVE){
+        if(!cur) return false;
+      } else if(sig === SIG_NONE){
+        if(cur) return false;
+      } else {
+        if(!cur || cur['категория'] !== sig) return false;
+      }
+    }
     return true;
   }
 
   function filtersActive(){
-    return els.statusFilter.value !== effectiveDefaultStatus;
+    return els.statusFilter.value !== effectiveDefaultStatus ||
+           els.significanceFilter.value !== DEFAULT_SIGNIFICANCE;
   }
 
   function optionHTML(value){
@@ -739,6 +766,21 @@
     html += optionHTML(ALL_STATUS);
     els.statusFilter.innerHTML = html;
     els.statusFilter.value = effectiveDefaultStatus;
+  }
+
+  function populateSignificanceFilter(){
+    var options = [
+      ALL_SIGNIFICANCE,
+      SIG_ACTIVE,
+      SIG_SYSTEM,
+      SIG_NATIONAL,
+      SIG_SOCIAL,
+      SIG_NONE
+    ];
+    var html = '';
+    for(var j=0; j<options.length; j++) html += optionHTML(options[j]);
+    els.significanceFilter.innerHTML = html;
+    els.significanceFilter.value = DEFAULT_SIGNIFICANCE;
   }
 
   var LOADING_PHASES = [
@@ -826,6 +868,7 @@
       }
 
       populateFilters();
+      populateSignificanceFilter();
 
       if(META){
         ACT_DATE = formatDate(META.actualization_date || '—') || '—';
@@ -881,6 +924,7 @@
         if(found.length){
           activeDeepLinkCode = codeParam;
           els.statusFilter.value = ALL_STATUS;
+          els.significanceFilter.value = ALL_SIGNIFICANCE;
         } else {
           els.q.value = codeParam;
         }
@@ -893,6 +937,7 @@
         currentPureId = isPureId(currentParsed);
         if(currentPureId){
           els.statusFilter.value = ALL_STATUS;
+          els.significanceFilter.value = ALL_SIGNIFICANCE;
         }
       }
 
@@ -968,6 +1013,9 @@
       if(els.statusFilter.value !== ALL_STATUS){
         msg += '<button type="button" class="action-btn" data-action="all-statuses">Показать все статусы</button>';
       }
+      if(els.significanceFilter.value !== ALL_SIGNIFICANCE){
+        msg += '<button type="button" class="action-btn" data-action="all-significance">Показать любую значимость</button>';
+      }
       msg += '<button type="button" class="action-btn" data-action="clear-all">Сбросить всё</button>';
       msg += '</div>';
     } else {
@@ -990,7 +1038,6 @@
     var html = [];
     var queryTokens = buildHighlightTokens();
 
-    // Группировка по ОГРН при поиске по ОГРН (один оператор — несколько ПС)
     var groupByOgrn = currentParsed.length === 1 && currentParsed[0].ogrn;
     var lastOgrn = null;
 
@@ -1057,7 +1104,7 @@
     }
     var cur = currentSignificance(r.significance);
     if(cur){
-      html += '<span class="status-badge status-significance" title="Платёжная система имеет особый статус значимости">🏛 ' + esc(cur.категория) + '</span>';
+      html += '<span class="status-badge status-significance" title="Платёжная система имеет особый статус значимости">🏛 ' + esc(cur['категория']) + '</span>';
     }
     return html;
   }
@@ -1081,21 +1128,21 @@
     var html = '<div class="significance-block" title="Значимость платёжной системы — особый правовой статус с повышенными требованиями Банка России">';
 
     if(cur){
-      html += '<div class="sig-current">🏛 ' + esc(cur.категория) + (cur.дата_решения ? ' (с ' + esc(formatDate(cur.дата_решения)) + ')' : '') + '</div>';
+      html += '<div class="sig-current">🏛 ' + esc(cur['категория']) + (cur['дата_решения'] ? ' (с ' + esc(formatDate(cur['дата_решения'])) + ')' : '') + '</div>';
     }
 
-    if(history.length > 1 || (history.length === 1 && history[0].дата_утраты)){
+    if(history.length > 1 || (history.length === 1 && history[0]['дата_утраты'])){
       html += '<details><summary>История изменений (' + history.length + ')</summary>';
       html += '<div class="sig-history">';
       for(var i=0; i<history.length; i++){
         var h = history[i];
-        var isLost = !!h.дата_утраты;
+        var isLost = !!h['дата_утраты'];
         html += '<div class="sig-history-item">';
-        html += '<b>' + esc(h.категория) + '</b>';
-        if(h.дата_решения) html += ' — решение ' + esc(formatDate(h.дата_решения));
-        if(h.дата_внесения) html += ', внесено ' + esc(formatDate(h.дата_внесения));
+        html += '<b>' + esc(h['категория']) + '</b>';
+        if(h['дата_решения']) html += ' — решение ' + esc(formatDate(h['дата_решения']));
+        if(h['дата_внесения']) html += ', внесено ' + esc(formatDate(h['дата_внесения']));
         if(isLost){
-          html += '<br><span class="sig-lost">Утратила статус ' + esc(formatDate(h.дата_утраты)) + '</span>';
+          html += '<br><span class="sig-lost">Утратила статус ' + esc(formatDate(h['дата_утраты'])) + '</span>';
         } else {
           html += '<br><span style="color:var(--ok);font-weight:500">Актуальна</span>';
         }
@@ -1121,7 +1168,7 @@
       'Статус: ' + (r.status || '—')
     ];
     var cur = currentSignificance(r.significance);
-    if(cur) shareLines.push('Значимость: ' + cur.категория);
+    if(cur) shareLines.push('Значимость: ' + cur['категория']);
     if(r.inn) shareLines.push('ИНН: ' + r.inn);
     if(r.ogrn) shareLines.push('ОГРН: ' + r.ogrn);
     shareLines.push('Рег. № оператора ПС: ' + r.reg_num_ops);
@@ -1168,7 +1215,6 @@
     }
     details.push(detailRow('Адрес:', r.address, 'Адрес юридического лица из ЕГРЮЛ', queryTokens));
 
-    // Красная плашка для исключённых
     var warnHtml = '';
     if(r.status === INACTIVE_STATUS){
       var exclDate = formatDate(r.exclusion_date);
@@ -1269,9 +1315,16 @@
     runSearch();
   });
 
+  els.significanceFilter.addEventListener('change', function(){
+    activeDeepLinkCode = null;
+    clearCodeFromUrl();
+    runSearch();
+  });
+
   function clearAllAction(){
     els.q.value = '';
     els.statusFilter.value = effectiveDefaultStatus;
+    els.significanceFilter.value = DEFAULT_SIGNIFICANCE;
     activeDeepLinkCode = null;
     clearCodeFromUrl();
     runSearch();
@@ -1300,6 +1353,9 @@
       var action = actionBtn.getAttribute('data-action');
       if(action === 'all-statuses'){
         els.statusFilter.value = ALL_STATUS;
+        runSearch();
+      } else if(action === 'all-significance'){
+        els.significanceFilter.value = ALL_SIGNIFICANCE;
         runSearch();
       } else if(action === 'clear-all'){
         clearAllAction();
