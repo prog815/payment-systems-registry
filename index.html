@@ -466,7 +466,7 @@
       Справочный снимок реестра операторов платёжных систем Банка России.<br><br>
       Главный сценарий — проверить юрлицо, стоящее за известной платёжной системой: по названию ПС, оператору, ИНН или ОГРН справочник покажет статус, значимость, дату регистрации и исключения, рег. номера и контакты из выгрузки ЦБ.<br><br>
       Платёжная система и оператор — разные сущности. Пользователь чаще знает название системы («Золотая Корона», «Сбербанк», «ВТБ»), но проверяет зарегистрированное юрлицо, которое ею управляет. Один оператор может иметь несколько платёжных систем — в этом случае они выводятся связанными карточками.<br><br>
-      Значимость ПС (системно / национально / социально значимая) — особый правовой статус с повышенными требованиями Банка России к бесперебойности работы. Справочник показывает текущий статус и историю изменений категории.<br><br>
+      Значимость ПС (системно / национально / социально значимая) — особый правовой статус с повышенными требованиями Банка России к бесперебойности работы. Фильтр показывает только актуальные на дату снимка категории; история изменений (в том числе утраченные статусы, например «системно значимая» у НРД и Сбера) раскрывается внутри карточки.<br><br>
       Это реестр российских операторов. Иностранные платёжные системы Банк России ведёт отдельным реестром.<br><br>
       Карточка исключённого оператора хранит сведения на дату исключения из реестра, включая номер приказа Банка России.<br><br>
       Данные обновляются ежедневно.
@@ -611,11 +611,19 @@
     return html;
   }
 
+  // Актуальная значимость = последняя запись без даты утраты (последнее решение ЦБ).
   function currentSignificance(significanceList){
     if(!Array.isArray(significanceList) || !significanceList.length) return null;
     var active = significanceList.filter(function(s){ return !s['дата_утраты']; });
     if(active.length) return active[active.length - 1];
     return null;
+  }
+
+  // Категория актуальной значимости ('' если незначима).
+  function significanceCategory(r){
+    var cur = currentSignificance(r.significance);
+    if(!cur) return '';
+    return String(cur['категория'] || '').trim();
   }
 
   function mapRecord(it){
@@ -675,6 +683,7 @@
     return parsed.length === 1 && (parsed[0].inn || parsed[0].ogrn || parsed[0].domain || parsed[0].reg_num_ops);
   }
 
+  // Haystack для ОПС: НЕ включает Статус / Категорию / Лист / Значимость.
   function recordBlob(r){
     var parts = [
       r.id, r.ogrn, r.inn, r.reg_num_ops, r.reg_num_ko,
@@ -718,24 +727,31 @@
 
   function passesFilters(r){
     var s = els.statusFilter.value;
-    if(s && s !== ALL_STATUS && r.status !== s) return false;
-    var sig = els.significanceFilter.value;
-    if(sig && sig !== ALL_SIGNIFICANCE){
-      var cur = currentSignificance(r.significance);
-      if(sig === SIG_ACTIVE){
-        if(!cur) return false;
-      } else if(sig === SIG_NONE){
-        if(cur) return false;
-      } else {
-        if(!cur || cur['категория'] !== sig) return false;
-      }
+    if(s && s !== ALL_STATUS && r.status !== s){
+      return false;
     }
-    return true;
+
+    // Защита: если value пуст (несуществующая опция) — трактуем как «Любая».
+    var sig = els.significanceFilter.value || ALL_SIGNIFICANCE;
+
+    if(sig === ALL_SIGNIFICANCE){
+      return true;
+    }
+
+    var cat = significanceCategory(r);
+
+    if(sig === SIG_ACTIVE){
+      return !!cat;
+    }
+    if(sig === SIG_NONE){
+      return !cat;
+    }
+    return cat === sig;
   }
 
   function filtersActive(){
     return els.statusFilter.value !== effectiveDefaultStatus ||
-           els.significanceFilter.value !== DEFAULT_SIGNIFICANCE;
+           (els.significanceFilter.value || ALL_SIGNIFICANCE) !== DEFAULT_SIGNIFICANCE;
   }
 
   function optionHTML(value){
@@ -768,29 +784,41 @@
     els.statusFilter.value = effectiveDefaultStatus;
   }
 
+  // Динамический фильтр значимости: только АКТУАЛЬНЫЕ категории на дату снимка.
   function populateSignificanceFilter(){
-    // Собираем только актуальные категории значимости
-    var activeCategories = {};
+    var activeCats = {};
     for(var i=0; i<DATA.length; i++){
-      var cur = currentSignificance(DATA[i].significance);
-      if(cur){
-        activeCategories[cur['категория']] = 1;
+      var cat = significanceCategory(DATA[i]);
+      if(cat) activeCats[cat] = 1;
+    }
+
+    // Желаемый порядок известных категорий.
+    var orderedKnownCats = [SIG_SYSTEM, SIG_NATIONAL, SIG_SOCIAL];
+    var catOptions = [];
+    var remaining = {};
+    for(var key in activeCats){ if(activeCats.hasOwnProperty(key)) remaining[key] = 1; }
+
+    for(var j=0; j<orderedKnownCats.length; j++){
+      if(remaining[orderedKnownCats[j]]){
+        catOptions.push(orderedKnownCats[j]);
+        delete remaining[orderedKnownCats[j]];
       }
     }
-    
-    var options = [ALL_SIGNIFICANCE, SIG_ACTIVE];
-    
-    // Добавляем только те категории, которые есть в актуальных
-    if(activeCategories[SIG_SYSTEM]) options.push(SIG_SYSTEM);
-    if(activeCategories[SIG_NATIONAL]) options.push(SIG_NATIONAL);
-    if(activeCategories[SIG_SOCIAL]) options.push(SIG_SOCIAL);
-    
-    options.push(SIG_NONE);
-    
+    // На случай неожиданной активной категории в будущих снимках.
+    var extraCats = Object.keys(remaining);
+    for(var k=0; k<extraCats.length; k++) catOptions.push(extraCats[k]);
+
+    var options = [ALL_SIGNIFICANCE, SIG_ACTIVE].concat(catOptions).concat([SIG_NONE]);
+
     var html = '';
-    for(var j=0; j<options.length; j++) html += optionHTML(options[j]);
+    for(var m=0; m<options.length; m++) html += optionHTML(options[m]);
     els.significanceFilter.innerHTML = html;
+
+    // Принудительный дефолт + страховка.
     els.significanceFilter.value = DEFAULT_SIGNIFICANCE;
+    if(els.significanceFilter.value !== DEFAULT_SIGNIFICANCE){
+      els.significanceFilter.selectedIndex = 0;
+    }
   }
 
   var LOADING_PHASES = [
@@ -887,9 +915,6 @@
 
         var activeCount = 0;
         var inactiveCount = 0;
-        var significanceCount = 0;
-        var multiPsCount = 0;
-
         var cc = META.category_counts || null;
         if(cc && typeof cc === 'object'){
           activeCount = Number(cc[DEFAULT_STATUS] || 0);
@@ -901,13 +926,13 @@
           }
         }
 
+        // Актуальные значимые (согласовано с фильтром «Только значимые»).
+        var significanceCount = 0;
         for(var k=0; k<DATA.length; k++){
-          if(currentSignificance(DATA[k].significance)) significanceCount++;
+          if(significanceCategory(DATA[k])) significanceCount++;
         }
 
-        if(META.records_with_significance_count != null){
-          significanceCount = Number(META.records_with_significance_count || 0);
-        }
+        var multiPsCount = 0;
         if(META.operators_with_multiple_ps_count != null){
           multiPsCount = Number(META.operators_with_multiple_ps_count || 0);
         }
@@ -1023,7 +1048,7 @@
       if(els.statusFilter.value !== ALL_STATUS){
         msg += '<button type="button" class="action-btn" data-action="all-statuses">Показать все статусы</button>';
       }
-      if(els.significanceFilter.value !== ALL_SIGNIFICANCE){
+      if((els.significanceFilter.value || ALL_SIGNIFICANCE) !== ALL_SIGNIFICANCE){
         msg += '<button type="button" class="action-btn" data-action="all-significance">Показать любую значимость</button>';
       }
       msg += '<button type="button" class="action-btn" data-action="clear-all">Сбросить всё</button>';
@@ -1139,6 +1164,8 @@
 
     if(cur){
       html += '<div class="sig-current">🏛 ' + esc(cur['категория']) + (cur['дата_решения'] ? ' (с ' + esc(formatDate(cur['дата_решения'])) + ')' : '') + '</div>';
+    } else {
+      html += '<div class="sig-current" style="color:var(--muted)">Актуальный статус значимости отсутствует</div>';
     }
 
     if(history.length > 1 || (history.length === 1 && history[0]['дата_утраты'])){
